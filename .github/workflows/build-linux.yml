@@ -53,8 +53,8 @@ jobs:
           -c.linux.icon=build/icon.png
           -c.linux.category=AudioVideo
           -c.linux.executableName=prism
-          -c.linux.synopsis="Lecteur vidéo universel"
-          -c.artifactName=PRISM-${version}-linux-x64.${ext}
+          -c.linux.desktopName=prism.desktop
+          -c.linux.synopsis="Lecteur video universel"
 
       - name: Ajouter à la release (si tag)
         if: startsWith(github.ref, 'refs/tags/')
