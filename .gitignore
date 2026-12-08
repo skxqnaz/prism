@@ -1,0 +1,7 @@
+# dépendances et sorties de build (régénérées automatiquement)
+node_modules/
+dist/
+# binaires ffmpeg : Windows gardé en local, Linux téléchargé par le workflow
+vendor/ffmpeg/
+*.log
+.DS_Store

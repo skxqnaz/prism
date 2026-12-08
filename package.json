@@ -1,0 +1,140 @@
+{
+  "name": "prism-player",
+  "productName": "PRISM",
+  "version": "2.0.0",
+  "description": "PRISM — lecteur vidéo universel",
+  "author": "Ronnie",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "@fontsource-variable/unbounded": "^5.3.0",
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.0",
+    "geist": "^1.9.2",
+    "png-to-ico": "^3.0.2",
+    "resedit": "^3.1.0"
+  },
+  "build": {
+    "appId": "com.ronnie.prism",
+    "productName": "PRISM",
+    "copyright": "PRISM — Nova Web Design",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/ffmpeg",
+        "to": "ffmpeg",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "artifactName": "PRISM-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PRISM",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "multiLanguageInstaller": true,
+      "installerLanguages": [
+        "en_US",
+        "fr_FR",
+        "es_ES"
+      ]
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "mkv",
+          "mp4",
+          "m4v",
+          "mov",
+          "avi",
+          "wmv",
+          "flv",
+          "f4v",
+          "webm",
+          "ts",
+          "m2ts",
+          "mts",
+          "mpg",
+          "mpeg",
+          "vob",
+          "ogv",
+          "3gp",
+          "3g2",
+          "asf",
+          "rmvb",
+          "rm",
+          "divx",
+          "mxf",
+          "mk3d",
+          "dv",
+          "wtv"
+        ],
+        "name": "PRISM Video",
+        "description": "Video",
+        "role": "Viewer",
+        "icon": "build/icon.ico"
+      },
+      {
+        "ext": [
+          "mp3",
+          "flac",
+          "wav",
+          "m4a",
+          "aac",
+          "ogg",
+          "opus",
+          "wma",
+          "ac3",
+          "dts",
+          "mka",
+          "aiff",
+          "ape"
+        ],
+        "name": "PRISM Audio",
+        "description": "Audio",
+        "role": "Viewer",
+        "icon": "build/icon.ico"
+      }
+    ],
+    "afterPack": "build/afterPack.js",
+    "electronLanguages": [
+      "fr",
+      "en-US"
+    ]
+  }
+}

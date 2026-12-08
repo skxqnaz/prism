@@ -1,0 +1,72 @@
+# PRISM — build Linux (AppImage) automatique
+# Emplacement dans le dépôt : .github/workflows/build-linux.yml
+#
+# Déclenche à chaque tag « v… » (ex. v2.1.0) : GitHub construit PRISM pour Linux
+# (.AppImage auto-suffisant, avec ffmpeg Linux embarqué) et l'ajoute à la release.
+# Lançable aussi à la main : onglet « Actions » → ce workflow → « Run workflow ».
+#
+# Prérequis (déjà vrais dans ton projet) : Electron + electron-builder, et le petit
+# correctif de src/main.js pour que Linux utilise le ffmpeg embarqué (voir le commit).
+
+name: Build Linux (AppImage)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  appimage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dépendances
+        run: npm ci
+
+      # Le dossier vendor/ffmpeg contient les binaires Windows (.exe/.dll).
+      # Pour le build Linux, on les remplace par ffmpeg/ffprobe Linux statiques.
+      - name: ffmpeg Linux embarqué
+        run: |
+          set -e
+          curl -fsSL -o /tmp/ff.tar.xz \
+            https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
+          mkdir -p /tmp/ff vendor/ffmpeg && tar -xf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1
+          rm -f vendor/ffmpeg/*.exe vendor/ffmpeg/*.dll 2>/dev/null || true
+          install -Dm755 /tmp/ff/bin/ffmpeg  vendor/ffmpeg/ffmpeg
+          install -Dm755 /tmp/ff/bin/ffprobe vendor/ffmpeg/ffprobe
+          ls -l vendor/ffmpeg
+
+      - name: Construire l'AppImage
+        run: >
+          npx --yes electron-builder --linux AppImage --x64 --publish never
+          -c.linux.icon=build/icon.png
+          -c.linux.category=AudioVideo
+          -c.linux.executableName=prism
+          -c.linux.synopsis="Lecteur vidéo universel"
+          -c.artifactName=PRISM-${version}-linux-x64.${ext}
+
+      - name: Ajouter à la release (si tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.AppImage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Déposer en artefact (lancement manuel)
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRISM-linux
+          path: dist/*.AppImage
